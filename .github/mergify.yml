@@ -2,7 +2,14 @@ queue_rules:
   - name: default
     queue_conditions:
       - "check-success=build"
-      - "#approved-reviews-by>=1"
+      - "head-repo-full-name=commitvc/commit-landing"
+      # Only these authors auto-merge. Anyone else (forks, Dependabot, apps)
+      # waits for one of them to merge by hand.
+      - or:
+          - author=mxcrbn
+          - author=0xthomass
+          - author=olivierhuez
+          - author=abelsamot
       - "-conflict"
       - "-draft"
     merge_conditions:
@@ -10,10 +17,17 @@ queue_rules:
     merge_method: squash
 
 pull_request_rules:
-  - name: auto-merge approved + green
+  - name: auto-merge when green
     conditions:
       - base=main
-      - "#approved-reviews-by>=1"
+      - "head-repo-full-name=commitvc/commit-landing"
+      # Only these authors auto-merge. Anyone else (forks, Dependabot, apps)
+      # waits for one of them to merge by hand.
+      - or:
+          - author=mxcrbn
+          - author=0xthomass
+          - author=olivierhuez
+          - author=abelsamot
       - "check-success=build"
       - -conflict
       - -draft
