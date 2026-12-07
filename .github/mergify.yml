@@ -3,6 +3,13 @@ queue_rules:
     queue_conditions:
       - "check-success=build"
       - "head-repo-full-name=commitvc/commit-landing"
+      # Only these authors auto-merge. Anyone else (forks, Dependabot, apps)
+      # waits for one of them to merge by hand.
+      - or:
+          - author=mxcrbn
+          - author=0xthomass
+          - author=olivierhuez
+          - author=abelsamot
       - "-conflict"
       - "-draft"
     merge_conditions:
@@ -14,6 +21,13 @@ pull_request_rules:
     conditions:
       - base=main
       - "head-repo-full-name=commitvc/commit-landing"
+      # Only these authors auto-merge. Anyone else (forks, Dependabot, apps)
+      # waits for one of them to merge by hand.
+      - or:
+          - author=mxcrbn
+          - author=0xthomass
+          - author=olivierhuez
+          - author=abelsamot
       - "check-success=build"
       - -conflict
       - -draft
