@@ -136,20 +136,22 @@ async function dockerPulls(name) {
 }
 
 async function ghReleaseDownloads(repo) {
-  const { json, headers } = await getJson(
-    `https://api.github.com/repos/${repo}/releases?per_page=100`,
-    { auth: true },
-  );
-  // >100 releases would make this page a partial sum. Report nothing rather
-  // than a number that is quietly too low.
-  if (headers.get('link')?.includes('rel="next"')) return null;
-  if (!Array.isArray(json)) return null;
+  // Follows pagination: a repo past 100 releases (atuin, since late 2026) would
+  // otherwise report nothing and stay frozen at its last baked value.
+  let url = `https://api.github.com/repos/${repo}/releases?per_page=100`;
   let total = 0;
-  for (const release of json) {
-    for (const asset of release.assets ?? []) {
-      if (typeof asset.download_count === 'number') total += asset.download_count;
+  for (let page = 0; url && page < 20; page++) {
+    const { json, headers } = await getJson(url, { auth: true });
+    if (!Array.isArray(json)) return null;
+    for (const release of json) {
+      for (const asset of release.assets ?? []) {
+        if (typeof asset.download_count === 'number') total += asset.download_count;
+      }
     }
+    url = headers.get('link')?.match(/<([^>]+)>; rel="next"/)?.[1] ?? null;
   }
+  // Still more pages after the cap: a partial sum would be quietly too low.
+  if (url) return null;
   return total > 0 ? total : null;
 }
 
