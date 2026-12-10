@@ -1,4 +1,4 @@
 # Default reviewers for everything in the repo. Reviews are optional: branch
 # protection no longer requires an approval, and Mergify merges once `build`
 # is green.
-*  @mxcrbn @abelsamot @olivierhuez @alessandro-ciffo
+*  @mxcrbn @abelsamot @olivierhuez @0xthomass
